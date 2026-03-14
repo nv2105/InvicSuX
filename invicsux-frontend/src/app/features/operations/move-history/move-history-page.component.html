@@ -1,0 +1,57 @@
+<section class="page-stack">
+  <app-page-header title="Move History" description="Immutable stock ledger across receipts, deliveries, transfers, and adjustments." />
+
+  <form class="card toolbar-row stacked-mobile" [formGroup]="form" (ngSubmit)="load()">
+    <select formControlName="documentType">
+      <option value="">All document types</option>
+      <option value="RECEIPT">Receipt</option>
+      <option value="DELIVERY">Delivery</option>
+      <option value="TRANSFER">Transfer</option>
+      <option value="ADJUSTMENT">Adjustment</option>
+    </select>
+    <select formControlName="movementType">
+      <option value="">All movement types</option>
+      <option value="RECEIPT">Receipt</option>
+      <option value="DELIVERY">Delivery</option>
+      <option value="TRANSFER_OUT">Transfer out</option>
+      <option value="TRANSFER_IN">Transfer in</option>
+      <option value="ADJUSTMENT_GAIN">Adjustment gain</option>
+      <option value="ADJUSTMENT_LOSS">Adjustment loss</option>
+    </select>
+    <select formControlName="warehouseId">
+      <option value="">All warehouses</option>
+      @for (warehouse of warehouses(); track warehouse.id) {
+        <option [value]="warehouse.id">{{ warehouse.name }}</option>
+      }
+    </select>
+    <input formControlName="search" placeholder="Reference, SKU, product" />
+    <button type="submit" class="primary-button">Filter</button>
+  </form>
+
+  @if (errorMessage()) { <div class="callout danger-callout">{{ errorMessage() }}</div> }
+
+  <section class="card">
+    @if (entries().length) {
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>When</th><th>Reference</th><th>Movement</th><th>Product</th><th>Warehouse</th><th>Delta</th><th>Balance</th></tr></thead>
+          <tbody>
+            @for (entry of entries(); track entry.id) {
+              <tr>
+                <td>{{ entry.occurred_at | date: 'short' }}</td>
+                <td>{{ entry.document_reference }}</td>
+                <td>{{ entry.movement_type }}</td>
+                <td>{{ entry.product_name }}<br /><small>{{ entry.sku }}</small></td>
+                <td>{{ entry.warehouse_name }}<br /><small>{{ entry.location_name || 'Warehouse level' }}</small></td>
+                <td>{{ entry.quantity_delta }}</td>
+                <td>{{ entry.balance_after }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!loading()) {
+      <app-empty-state title="No ledger entries yet" description="Validated stock movements will appear here automatically." />
+    }
+  </section>
+</section>

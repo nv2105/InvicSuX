@@ -1,0 +1,17 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+  text-transform: capitalize;
+}
+
+.status-draft { background: #eef2f7; color: #445066; border-color: #d8e0eb; }
+.status-waiting { background: #fff6e6; color: #8b5e00; border-color: #f3d088; }
+.status-ready { background: #e8f3ff; color: #145ba8; border-color: #b8d8fb; }
+.status-done { background: #e8f8ef; color: #167145; border-color: #b8e6ca; }
+.status-canceled { background: #fdeeee; color: #a53939; border-color: #efc2c2; }

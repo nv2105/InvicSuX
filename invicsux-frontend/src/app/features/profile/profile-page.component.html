@@ -1,0 +1,33 @@
+<section class="page-stack">
+  <app-page-header title="My Profile" description="Your active account context, effective roles, and warehouse scope." />
+  <div class="card profile-grid">
+    <div>
+      <p class="profile-label">Name</p>
+      <strong>{{ session.fullName() }}</strong>
+    </div>
+    <div>
+      <p class="profile-label">Email</p>
+      <strong>{{ session.user()?.email }}</strong>
+    </div>
+    <div>
+      <p class="profile-label">Login ID</p>
+      <strong>{{ session.user()?.login_id }}</strong>
+    </div>
+    <div>
+      <p class="profile-label">Status</p>
+      <strong>{{ session.user()?.status }}</strong>
+    </div>
+    <div>
+      <p class="profile-label">Roles</p>
+      <strong>{{ (session.user()?.role_names ?? []).join(', ') || 'No roles assigned' }}</strong>
+    </div>
+    <div>
+      <p class="profile-label">Warehouse scope</p>
+      <strong>{{ (session.user()?.warehouse_ids ?? []).length || 'All' }}</strong>
+    </div>
+    <div>
+      <p class="profile-label">Last login</p>
+      <strong>{{ session.user()?.last_login ? (session.user()?.last_login | date: 'medium') : 'No login recorded' }}</strong>
+    </div>
+  </div>
+</section>

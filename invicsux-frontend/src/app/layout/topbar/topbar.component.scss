@@ -1,0 +1,41 @@
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px);
+}
+
+.topbar h1,
+.topbar p { margin: 0; }
+.topbar .eyebrow { color: var(--color-text-muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.topbar-meta { display: flex; align-items: center; gap: 0.8rem; }
+.date-pill,
+.profile-pill {
+  padding: 0.7rem 0.9rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  background: #fff;
+}
+.profile-pill { display: grid; }
+.profile-pill span { color: var(--color-text-muted); font-size: 0.85rem; }
+.ghost-button {
+  border: 1px solid var(--color-border-strong);
+  background: #fff;
+  color: var(--color-text);
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .topbar,
+  .topbar-meta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

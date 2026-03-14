@@ -1,0 +1,44 @@
+<section class="page-stack">
+  <app-page-header title="Role Management" description="Create dynamic roles and aggregate permission sets that can be assigned to multiple users." />
+  @if (errorMessage()) { <div class="callout danger-callout">{{ errorMessage() }}</div> }
+  <div class="split-grid admin-grid">
+    <section class="card">
+      <div class="section-header"><h2>Roles</h2><button type="button" class="secondary-button" (click)="createNew()">New Role</button></div>
+      @if (roles().length) {
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Role</th><th>Permissions</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (role of roles(); track role.id) {
+                <tr (click)="selectRole(role)" [class.selected-row]="selected()?.id === role.id">
+                  <td><strong>{{ role.role_name }}</strong><br /><small>{{ role.description || 'No description' }}</small></td>
+                  <td>{{ role.permission_codes.length }}</td>
+                  <td>{{ role.is_active ? 'Active' : 'Inactive' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loading()) {
+        <app-empty-state title="No roles found" description="Create roles to build multi-role user allotments." />
+      }
+    </section>
+    <section class="card form-card">
+      <div class="section-header"><h2>{{ selected() ? 'Edit Role' : 'Create Role' }}</h2></div>
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+        <label><span>Role name</span><input formControlName="role_name" /></label>
+        <label><span>Status</span><select formControlName="is_active"><option [ngValue]="true">Active</option><option [ngValue]="false">Inactive</option></select></label>
+        <label class="field-span-2"><span>Description</span><textarea rows="3" formControlName="description"></textarea></label>
+        <div class="field-span-2 selection-panel">
+          <h3>Assign Permissions</h3>
+          <div class="checkbox-grid">
+            @for (permission of permissions(); track permission.id) {
+              <label class="checkbox-card"><input type="checkbox" [checked]="form.controls.permission_ids.value.includes(permission.id)" (change)="togglePermission(permission.id, $any($event.target).checked)" /><span>{{ permission.permission_code }}</span></label>
+            }
+          </div>
+        </div>
+        <button type="submit" class="primary-button field-span-2" [disabled]="saving()">{{ saving() ? 'Saving...' : (selected() ? 'Update Role' : 'Create Role') }}</button>
+      </form>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">IS</div>
+    <div>
+      <p>Inventory Platform</p>
+      <h2>InvicSuX</h2>
+    </div>
+  </div>
+
+  <nav class="nav">
+    @for (item of navItems(); track item.label) {
+      @if (item.children?.length) {
+        <section class="nav-group">
+          <div class="nav-group-title">
+            <span class="icon">{{ item.icon }}</span>
+            <span>{{ item.label }}</span>
+          </div>
+          @for (child of item.children; track child.label) {
+            <a class="nav-link nav-child" [routerLink]="child.route" routerLinkActive="active">
+              <span class="icon">{{ child.icon }}</span>
+              <span>{{ child.label }}</span>
+            </a>
+          }
+        </section>
+      } @else {
+        <a class="nav-link" [routerLink]="item.route" routerLinkActive="active">
+          <span class="icon">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    }
+  </nav>
+</aside>

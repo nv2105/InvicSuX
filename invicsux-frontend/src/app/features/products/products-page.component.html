@@ -1,0 +1,70 @@
+<section class="page-stack">
+  <app-page-header title="Products" description="Database-driven catalog maintenance with live stock visibility by warehouse and location." />
+
+  <div class="split-grid products-grid">
+    <section class="card">
+      <div class="section-header">
+        <h2>Catalog</h2>
+        <button type="button" class="secondary-button" (click)="createNew()">New Product</button>
+      </div>
+      <div class="toolbar-row">
+        <input [formControl]="search" placeholder="Search SKU, product name, barcode" />
+        <button type="button" class="primary-button" (click)="load()">Search</button>
+      </div>
+      @if (errorMessage()) { <div class="callout danger-callout">{{ errorMessage() }}</div> }
+      @if (products().length) {
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Product</th><th>UoM</th><th>On hand</th><th>Available</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (product of products(); track product.id) {
+                <tr (click)="selectProduct(product)" [class.selected-row]="selected()?.id === product.id">
+                  <td><strong>{{ product.name }}</strong><br /><small>{{ product.sku }}</small></td>
+                  <td>{{ product.unit_of_measure }}</td>
+                  <td>{{ product.total_on_hand_quantity }}</td>
+                  <td>{{ product.total_available_quantity }}</td>
+                  <td>{{ product.is_active ? 'Active' : 'Inactive' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loading()) {
+        <app-empty-state title="No products found" description="Create the first product to start tracking warehouse-aware stock." />
+      }
+    </section>
+
+    <section class="card form-card">
+      <div class="section-header"><h2>{{ selected() ? 'Edit Product' : 'Create Product' }}</h2></div>
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+        <label><span>Name</span><input formControlName="name" /></label>
+        <label><span>SKU</span><input formControlName="sku" /></label>
+        <label><span>Barcode</span><input formControlName="barcode" /></label>
+        <label><span>Unit of measure</span><input formControlName="unit_of_measure" /></label>
+        <label><span>Initial stock</span><input type="number" step="0.01" formControlName="initial_stock" /></label>
+        <label><span>Reorder threshold</span><input type="number" step="0.01" formControlName="reorder_threshold" /></label>
+        <label><span>Standard cost</span><input type="number" step="0.01" formControlName="standard_cost" /></label>
+        <label><span>Status</span><select formControlName="is_active"><option [ngValue]="true">Active</option><option [ngValue]="false">Inactive</option></select></label>
+        <button type="submit" class="primary-button" [disabled]="saving()">{{ saving() ? 'Saving...' : (selected() ? 'Update Product' : 'Create Product') }}</button>
+      </form>
+
+      @if (selected()?.stock_by_location?.length) {
+        <div class="stock-panel">
+          <h3>Stock By Location</h3>
+          @for (stock of selected()?.stock_by_location ?? []; track stock.warehouse_id + (stock.location_id ?? 'root')) {
+            <div class="stock-row">
+              <div>
+                <strong>{{ stock.warehouse_name }}</strong>
+                <p>{{ stock.location_name || 'Warehouse level' }}</p>
+              </div>
+              <div class="stock-values">
+                <span>On hand {{ stock.on_hand_quantity }}</span>
+                <span>Available {{ stock.available_quantity }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</section>

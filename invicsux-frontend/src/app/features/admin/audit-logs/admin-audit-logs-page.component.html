@@ -1,0 +1,33 @@
+<section class="page-stack">
+  <app-page-header title="Audit Log Viewer" description="Track privileged changes and authentication-adjacent admin activity from the immutable audit stream." />
+  <form class="card toolbar-row stacked-mobile" [formGroup]="filters" (ngSubmit)="load()">
+    <input formControlName="module" placeholder="Module filter, e.g. ADMIN_USERS" />
+    <input formControlName="actionType" placeholder="Action filter, e.g. ADMIN_USER_UPDATE" />
+    <input formControlName="search" placeholder="Search description" />
+    <button type="submit" class="primary-button">Filter</button>
+  </form>
+  @if (errorMessage()) { <div class="callout danger-callout">{{ errorMessage() }}</div> }
+  <section class="card">
+    @if (logs().length) {
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>When</th><th>User</th><th>Module</th><th>Action</th><th>Description</th><th>IP</th></tr></thead>
+          <tbody>
+            @for (log of logs(); track log.id) {
+              <tr>
+                <td>{{ log.created_at | date: 'medium' }}</td>
+                <td>{{ log.user_name || 'System' }}</td>
+                <td>{{ log.module }}</td>
+                <td>{{ log.action_type }}</td>
+                <td>{{ log.description }}</td>
+                <td>{{ log.ip_address || 'N/A' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!loading()) {
+      <app-empty-state title="No audit logs found" description="Broaden the filters or perform an admin action to populate the viewer." />
+    }
+  </section>
+</section>

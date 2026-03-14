@@ -1,0 +1,25 @@
+<section class="auth-shell">
+  <div class="auth-panel auth-brand">
+    <p class="eyebrow">Secure onboarding</p>
+    <h1>Create your inventory account.</h1>
+    <p>Access is still governed by backend roles, permissions, and warehouse assignments.</p>
+  </div>
+
+  <form class="auth-panel auth-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div>
+      <p class="eyebrow">New user</p>
+      <h2>Signup</h2>
+    </div>
+    <div class="two-column">
+      <label><span>Login ID</span><input formControlName="login_id" /></label>
+      <label><span>Email</span><input formControlName="email" /></label>
+      <label><span>First name</span><input formControlName="first_name" /></label>
+      <label><span>Last name</span><input formControlName="last_name" /></label>
+      <label><span>Phone</span><input formControlName="phone" /></label>
+      <label><span>Password</span><input type="password" formControlName="password" /></label>
+    </div>
+    @if (errorMessage()) { <p class="form-error">{{ errorMessage() }}</p> }
+    <button type="submit" class="primary-button" [disabled]="loading()">{{ loading() ? 'Creating...' : 'Create account' }}</button>
+    <div class="auth-links"><a routerLink="/auth/login">Back to login</a></div>
+  </form>
+</section>

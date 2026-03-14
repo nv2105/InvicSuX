@@ -1,0 +1,30 @@
+<section class="auth-shell">
+  <div class="auth-panel auth-brand">
+    <p class="eyebrow">InvicSuX CoreInventory</p>
+    <h1>Warehouse operations in one live workspace.</h1>
+    <p>Secure sign-in, real stock movement tracking, and permission-aware navigation for your team.</p>
+  </div>
+
+  <form class="auth-panel auth-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div>
+      <p class="eyebrow">Welcome back</p>
+      <h2>Login</h2>
+    </div>
+    <label>
+      <span>Login ID or email</span>
+      <input formControlName="identifier" placeholder="manager01 or name@company.com" />
+    </label>
+    <label>
+      <span>Password</span>
+      <input type="password" formControlName="password" placeholder="Enter your password" />
+    </label>
+    @if (errorMessage()) {
+      <p class="form-error">{{ errorMessage() }}</p>
+    }
+    <button type="submit" class="primary-button" [disabled]="loading()">{{ loading() ? 'Signing in...' : 'Login' }}</button>
+    <div class="auth-links">
+      <a routerLink="/auth/forgot-password">Forgot password</a>
+      <a routerLink="/auth/signup">Create account</a>
+    </div>
+  </form>
+</section>

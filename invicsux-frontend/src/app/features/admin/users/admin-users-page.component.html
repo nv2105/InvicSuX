@@ -1,0 +1,66 @@
+<section class="page-stack">
+  <app-page-header title="User Management" description="Create users, assign multiple roles, scope warehouse access, and control default warehouse context." />
+  @if (errorMessage()) { <div class="callout danger-callout">{{ errorMessage() }}</div> }
+  <div class="split-grid admin-grid">
+    <section class="card">
+      <div class="section-header">
+        <h2>Users</h2>
+        <button type="button" class="secondary-button" (click)="createNew()">New User</button>
+      </div>
+      <div class="toolbar-row">
+        <input [formControl]="search" placeholder="Search login, name, email" />
+        <button type="button" class="primary-button" (click)="load()">Search</button>
+      </div>
+      @if (users().length) {
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>User</th><th>Roles</th><th>Status</th><th>Last Login</th></tr></thead>
+            <tbody>
+              @for (user of users(); track user.id) {
+                <tr (click)="selectUser(user)" [class.selected-row]="selected()?.id === user.id">
+                  <td><strong>{{ user.first_name }} {{ user.last_name }}</strong><br /><small>{{ user.login_id }} · {{ user.email }}</small></td>
+                  <td>{{ user.role_names.join(', ') || 'No roles' }}</td>
+                  <td>{{ user.status }}</td>
+                  <td>{{ user.last_login ? (user.last_login | date: 'medium') : 'Never' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loading()) {
+        <app-empty-state title="No users found" description="Create the first managed user or refine the search." />
+      }
+    </section>
+    <section class="card form-card">
+      <div class="section-header"><h2>{{ selected() ? 'Edit User' : 'Create User' }}</h2></div>
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+        <label><span>Login ID</span><input formControlName="login_id" /></label>
+        <label><span>Email</span><input formControlName="email" /></label>
+        <label><span>First name</span><input formControlName="first_name" /></label>
+        <label><span>Last name</span><input formControlName="last_name" /></label>
+        <label><span>Phone</span><input formControlName="phone" /></label>
+        <label><span>{{ selected() ? 'New password' : 'Password' }}</span><input type="password" formControlName="password" /></label>
+        <label><span>Status</span><select formControlName="status"><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option><option value="LOCKED">LOCKED</option></select></label>
+        <label class="checkbox-field"><input type="checkbox" formControlName="is_superuser" /><span>Superuser access</span></label>
+        <div class="field-span-2 selection-panel">
+          <h3>Assign Roles</h3>
+          <div class="checkbox-grid">
+            @for (role of roles(); track role.id) {
+              <label class="checkbox-card"><input type="checkbox" [checked]="form.controls.role_ids.value.includes(role.id)" (change)="toggleRole(role.id, $any($event.target).checked)" /><span>{{ role.role_name }}</span></label>
+            }
+          </div>
+        </div>
+        <div class="field-span-2 selection-panel">
+          <h3>Assign Warehouses</h3>
+          <div class="checkbox-grid">
+            @for (warehouse of warehouses(); track warehouse.id) {
+              <label class="checkbox-card"><input type="checkbox" [checked]="form.controls.warehouse_ids.value.includes(warehouse.id)" (change)="toggleWarehouse(warehouse.id, $any($event.target).checked)" /><span>{{ warehouse.name }} ({{ warehouse.short_code }})</span></label>
+            }
+          </div>
+        </div>
+        <label class="field-span-2"><span>Default warehouse</span><select formControlName="default_warehouse_id"><option value="">None</option>@for (warehouse of availableDefaultWarehouses(); track warehouse.id) { <option [value]="warehouse.id">{{ warehouse.name }}</option> }</select></label>
+        <button type="submit" class="primary-button field-span-2" [disabled]="saving()">{{ saving() ? 'Saving...' : (selected() ? 'Update User' : 'Create User') }}</button>
+      </form>
+    </section>
+  </div>
+</section>

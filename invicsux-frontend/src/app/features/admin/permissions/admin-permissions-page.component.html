@@ -1,0 +1,40 @@
+<section class="page-stack">
+  <app-page-header title="Permission Management" description="Maintain permission codes and map each permission to its module, page, and action metadata." />
+  @if (errorMessage()) { <div class="callout danger-callout">{{ errorMessage() }}</div> }
+  <div class="split-grid admin-grid">
+    <section class="card">
+      <div class="section-header"><h2>Permissions</h2><button type="button" class="secondary-button" (click)="createNew()">New Permission</button></div>
+      @if (permissions().length) {
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Code</th><th>Module / Page</th><th>Action</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (permission of permissions(); track permission.id) {
+                <tr (click)="selectPermission(permission)" [class.selected-row]="selected()?.id === permission.id">
+                  <td><strong>{{ permission.permission_code }}</strong><br /><small>{{ permission.description || 'No description' }}</small></td>
+                  <td>{{ permission.module_name || 'Unscoped' }}<br /><small>{{ permission.page_name || 'No page' }}</small></td>
+                  <td>{{ permission.action }}</td>
+                  <td>{{ permission.is_active ? 'Active' : 'Inactive' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loading()) {
+        <app-empty-state title="No permissions found" description="Create permission codes to drive backend checks and frontend visibility." />
+      }
+    </section>
+    <section class="card form-card">
+      <div class="section-header"><h2>{{ selected() ? 'Edit Permission' : 'Create Permission' }}</h2></div>
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+        <label><span>Permission code</span><input formControlName="permission_code" /></label>
+        <label><span>Action</span><select formControlName="action">@for (action of actionOptions; track action) { <option [value]="action">{{ action }}</option> }</select></label>
+        <label><span>Module</span><select formControlName="module_id"><option value="">No module</option>@for (module of modules(); track module.id) { <option [value]="module.id">{{ module.module_name }}</option> }</select></label>
+        <label><span>Page</span><select formControlName="page_id"><option value="">No page</option>@for (page of currentPages(); track page.id) { <option [value]="page.id">{{ page.page_name }}</option> }</select></label>
+        <label><span>Status</span><select formControlName="is_active"><option [ngValue]="true">Active</option><option [ngValue]="false">Inactive</option></select></label>
+        <label class="field-span-2"><span>Description</span><textarea rows="3" formControlName="description"></textarea></label>
+        <button type="submit" class="primary-button field-span-2" [disabled]="saving()">{{ saving() ? 'Saving...' : (selected() ? 'Update Permission' : 'Create Permission') }}</button>
+      </form>
+    </section>
+  </div>
+</section>

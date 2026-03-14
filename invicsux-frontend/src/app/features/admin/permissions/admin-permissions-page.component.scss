@@ -1,0 +1,5 @@
+.admin-grid {
+  grid-template-columns: 1.1fr 0.95fr;
+}
+.form-card { align-self: start; }
+@media (max-width: 1100px) { .admin-grid { grid-template-columns: 1fr; } }

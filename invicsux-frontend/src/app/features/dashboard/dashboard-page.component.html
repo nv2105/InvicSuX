@@ -1,0 +1,88 @@
+<section class="page-stack">
+  <app-page-header title="Inventory Dashboard" description="Live KPI cards, workflow pressure points, and recent move visibility across the stock ledger." />
+
+  <form class="card filter-grid" [formGroup]="form" (ngSubmit)="load()">
+    <label>
+      <span>Status</span>
+      <select formControlName="documentStatus">
+        @for (status of statusOptions; track status) {
+          <option [value]="status">{{ status || 'All statuses' }}</option>
+        }
+      </select>
+    </label>
+    <div class="document-type-filter">
+      <span>Document types</span>
+      <div class="checkbox-row">
+        @for (option of documentTypeOptions; track option) {
+          <label class="checkbox-pill">
+            <input type="checkbox" [checked]="form.controls.documentTypes.value.includes(option)" (change)="toggleDocumentType(option, $any($event.target).checked)" />
+            <span>{{ option }}</span>
+          </label>
+        }
+      </div>
+    </div>
+    <button type="submit" class="primary-button">Refresh</button>
+  </form>
+
+  @if (errorMessage()) {
+    <div class="callout danger-callout">{{ errorMessage() }}</div>
+  }
+
+  @if (data(); as dashboard) {
+    <div class="kpi-grid">
+      <article class="card kpi-card"><span>Total products</span><strong>{{ dashboard.total_products_in_stock }}</strong><small>{{ dashboard.total_on_hand_quantity }} units on hand</small></article>
+      <article class="card kpi-card"><span>Low stock</span><strong>{{ dashboard.low_stock_items }}</strong><small>Items below reorder threshold</small></article>
+      <article class="card kpi-card"><span>Out of stock</span><strong>{{ dashboard.out_of_stock_items }}</strong><small>Immediate attention required</small></article>
+      <article class="card kpi-card"><span>Pending receipts</span><strong>{{ dashboard.pending_receipts }}</strong><small>Inbound work still open</small></article>
+      <article class="card kpi-card"><span>Pending deliveries</span><strong>{{ dashboard.pending_deliveries }}</strong><small>Outbound work still open</small></article>
+      <article class="card kpi-card"><span>Transfers scheduled</span><strong>{{ dashboard.internal_transfers_scheduled }}</strong><small>Internal stock moves awaiting completion</small></article>
+    </div>
+
+    <div class="split-grid">
+      <section class="card">
+        <div class="section-header"><h2>Recent Move History</h2></div>
+        @if (dashboard.recent_moves.length) {
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Reference</th><th>Product</th><th>Warehouse</th><th>Movement</th><th>Qty</th></tr></thead>
+              <tbody>
+                @for (move of dashboard.recent_moves; track move.ledger_id) {
+                  <tr>
+                    <td>{{ move.document_reference }}</td>
+                    <td>{{ move.product_name }}<br /><small>{{ move.sku }}</small></td>
+                    <td>{{ move.warehouse_name }}</td>
+                    <td><app-status-badge [status]="move.movement_type" /></td>
+                    <td>{{ move.quantity_delta }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <app-empty-state title="No recent stock moves" description="Stock-affecting transactions will appear here after documents are validated." />
+        }
+      </section>
+
+      <section class="card">
+        <div class="section-header"><h2>Status Distribution</h2></div>
+        @if (dashboard.status_counts.length) {
+          <div class="status-list">
+            @for (item of dashboard.status_counts; track item.document_type + item.status) {
+              <div class="status-row">
+                <div>
+                  <strong>{{ item.document_type }}</strong>
+                  <p>{{ item.total }} documents</p>
+                </div>
+                <app-status-badge [status]="item.status" />
+              </div>
+            }
+          </div>
+        } @else {
+          <app-empty-state title="No status counts yet" description="Once documents exist, lifecycle counts will be summarized here." />
+        }
+      </section>
+    </div>
+  } @else if (!loading()) {
+    <app-empty-state title="No dashboard data" description="Try refreshing once there are documents and stock balances in the system." />
+  }
+</section>

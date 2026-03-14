@@ -1,0 +1,69 @@
+.filter-grid {
+  display: grid;
+  grid-template-columns: 16rem 1fr auto;
+  gap: 1rem;
+  align-items: end;
+}
+
+.document-type-filter {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.checkbox-pill {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kpi-card span,
+.kpi-card small {
+  color: var(--color-text-muted);
+}
+
+.kpi-card strong {
+  display: block;
+  margin: 0.5rem 0;
+  font-size: 2.1rem;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1rem;
+}
+
+.status-list { display: grid; gap: 0.8rem; }
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  padding: 0.9rem;
+  border-radius: 1rem;
+}
+.status-row p { margin: 0.25rem 0 0; color: var(--color-text-muted); }
+
+@media (max-width: 1100px) {
+  .filter-grid,
+  .kpi-grid,
+  .split-grid {
+    grid-template-columns: 1fr;
+  }
+}

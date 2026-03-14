@@ -1,0 +1,108 @@
+<section class="page-stack">
+  <app-page-header [title]="title()" [description]="description()" />
+
+  @if (errorMessage()) { <div class="callout danger-callout">{{ errorMessage() }}</div> }
+  @if (successMessage()) { <div class="callout success-callout">{{ successMessage() }}</div> }
+
+  <div class="split-grid operation-grid">
+    <section class="card">
+      <div class="section-header">
+        <h2>{{ title() }} List</h2>
+        <button type="button" class="secondary-button" (click)="createNew()">New {{ title() }}</button>
+      </div>
+      <form class="toolbar-row stacked-mobile" [formGroup]="filterForm" (ngSubmit)="loadDocuments()">
+        <select formControlName="status">
+          @for (status of statusOptions; track status) {
+            <option [value]="status">{{ status || 'All statuses' }}</option>
+          }
+        </select>
+        <select formControlName="warehouseId">
+          <option value="">All warehouses</option>
+          @for (warehouse of warehouses(); track warehouse.id) {
+            <option [value]="warehouse.id">{{ warehouse.name }}</option>
+          }
+        </select>
+        <input formControlName="search" placeholder="Reference, notes" />
+        <button type="submit" class="primary-button">Filter</button>
+      </form>
+      @if (documents().length) {
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Reference</th><th>Warehouse</th><th>Scheduled</th><th>Qty</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (document of documents(); track document.id) {
+                <tr (click)="selectDocument(document)" [class.selected-row]="selectedDetail()?.id === document.id">
+                  <td><strong>{{ document.reference }}</strong><br /><small>{{ document.notes || 'No notes' }}</small></td>
+                  <td>{{ document.warehouse_name || 'Transfer flow' }}</td>
+                  <td>{{ document.scheduled_date || 'Not scheduled' }}</td>
+                  <td>{{ document.total_quantity }}</td>
+                  <td><app-status-badge [status]="document.status" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loading()) {
+        <app-empty-state [title]="'No ' + title().toLowerCase() + ' found'" description="Create a new document or change your filters." />
+      }
+    </section>
+
+    <section class="card form-card">
+      <div class="section-header">
+        <h2>{{ selectedDetail() ? 'Edit ' + title() : 'Create ' + title() }}</h2>
+        @if (selectedDetail()) {
+          <app-status-badge [status]="selectedDetail()!.status" />
+        }
+      </div>
+
+      <form class="form-grid" [formGroup]="documentForm" (ngSubmit)="save()">
+        @if (kind() === 'transfers') {
+          <label><span>Source warehouse</span><select formControlName="source_warehouse_id">@for (warehouse of warehouses(); track warehouse.id) { <option [value]="warehouse.id">{{ warehouse.name }}</option> }</select></label>
+          <label><span>Source location</span><select formControlName="source_location_id"><option value="">Warehouse level</option>@for (location of currentSourceLocations(); track location.id) { <option [value]="location.id">{{ location.name }}</option> }</select></label>
+          <label><span>Destination warehouse</span><select formControlName="destination_warehouse_id">@for (warehouse of warehouses(); track warehouse.id) { <option [value]="warehouse.id">{{ warehouse.name }}</option> }</select></label>
+          <label><span>Destination location</span><select formControlName="destination_location_id"><option value="">Warehouse level</option>@for (location of currentDestinationLocations(); track location.id) { <option [value]="location.id">{{ location.name }}</option> }</select></label>
+        } @else {
+          <label><span>Warehouse</span><select formControlName="warehouse_id">@for (warehouse of warehouses(); track warehouse.id) { <option [value]="warehouse.id">{{ warehouse.name }}</option> }</select></label>
+          <label><span>Location</span><select formControlName="location_id"><option value="">Warehouse level</option>@for (location of currentWarehouseLocations(); track location.id) { <option [value]="location.id">{{ location.name }}</option> }</select></label>
+        }
+
+        <label><span>Scheduled date</span><input type="date" formControlName="scheduled_date" /></label>
+        @if (kind() === 'deliveries') {
+          <label><span>Delivery address</span><input formControlName="delivery_address" /></label>
+        }
+        <label class="field-span-2"><span>Notes</span><textarea rows="3" formControlName="notes"></textarea></label>
+
+        <div class="field-span-2 lines-panel">
+          <div class="section-header compact-header">
+            <h3>Lines</h3>
+            <button type="button" class="secondary-button" (click)="addLine()">Add Line</button>
+          </div>
+          <div class="line-grid" formArrayName="lines">
+            @for (line of lines.controls; track $index) {
+              <div class="line-card" [formGroupName]="$index">
+                <label><span>Product</span><select formControlName="product_id"><option value="">Select product</option>@for (product of products(); track product.id) { <option [value]="product.id">{{ product.name }} ({{ product.sku }})</option> }</select></label>
+                @if (kind() === 'adjustments') {
+                  <label><span>Counted qty</span><input type="number" step="0.01" formControlName="counted_quantity" /></label>
+                } @else {
+                  <label><span>Quantity</span><input type="number" step="0.01" formControlName="quantity" /></label>
+                }
+                @if (kind() === 'receipts') {
+                  <label><span>Unit cost</span><input type="number" step="0.01" formControlName="unit_cost" /></label>
+                }
+                <button type="button" class="ghost-button danger-text" (click)="removeLine($index)">Remove</button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="field-span-2 action-row">
+          <button type="submit" class="primary-button" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save Draft' }}</button>
+          <button type="button" class="secondary-button" [disabled]="!selectedDetail() || actionLoading()" (click)="markReady()">Mark Ready</button>
+          <button type="button" class="secondary-button" [disabled]="!selectedDetail() || actionLoading()" (click)="validateDocument()">Validate</button>
+          <button type="button" class="secondary-button" [disabled]="!selectedDetail() || actionLoading()" (click)="cancelDocument()">Cancel</button>
+          <button type="button" class="ghost-button" [disabled]="!selectedDetail()" (click)="print()">Print</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>

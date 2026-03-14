@@ -1,0 +1,14 @@
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Operations Control</p>
+    <h1>Inventory Workspace</h1>
+  </div>
+  <div class="topbar-meta">
+    <div class="date-pill">{{ today | date: 'EEEE, d MMM y' }}</div>
+    <div class="profile-pill">
+      <strong>{{ session.fullName() }}</strong>
+      <span>{{ session.user()?.email }}</span>
+    </div>
+    <button type="button" class="ghost-button" (click)="logout()">Logout</button>
+  </div>
+</header>
