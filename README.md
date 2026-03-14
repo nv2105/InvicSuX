@@ -1,232 +1,147 @@
-# InvicSuX
+# 📦 InvicSuX - Modern Inventory Management System
 
-InvicSuX is a full-stack Inventory Management System designed to help
-businesses manage products, monitor stock levels, and organize warehouse
-inventory efficiently.
-The system includes a FastAPI + PostgreSQL backend, an Angular 19 web
-frontend, and a Flutter mobile application.
+InvicSuX is a comprehensive, full-stack Inventory Management System designed to help businesses manage products, monitor stock levels, and organize warehouse inventory efficiently. 
 
-The goal of InvicSuX is to provide a modern, scalable, and easy-to-use
-inventory platform for warehouse staff, inventory managers, and
-administrators with real-time tracking and centralized stock management.
+Our goal is to provide a modern, scalable, and intuitive platform for warehouse staff, inventory managers, and administrators, offering real-time tracking and centralized stock management.
 
-------------------------------------------------------------------------
+---
 
-# Tech Stack
+## 📑 Table of Contents
+1. [Tech Stack](#-tech-stack)
+2. [Project Structure](#-project-structure)
+3. [Prerequisites](#-prerequisites)
+4. [Getting Started](#-getting-started)
+    - [Database Setup](#1-database-setup)
+    - [Backend Setup](#2-backend-setup)
+    - [Frontend Setup](#3-frontend-setup)
+    - [Mobile App Setup](#4-mobile-app-setup)
+5. [Recommended First Run Order](#-recommended-first-run-order)
+6. [Verification Checklist](#-quick-verification-checklist)
+7. [Mobile App Usage](#-mobile-app-usage-example)
+8. [Troubleshooting](#-troubleshooting)
+9. [Contributing](#-contributing)
 
-## Backend
+---
 
--   Python 3.12
--   FastAPI
--   SQLAlchemy 2.x
--   Alembic
--   asyncpg
--   PostgreSQL
+## 🛠 Tech Stack
 
-## Web Frontend
+### Backend
+* **Language:** Python 3.12
+* **Framework:** FastAPI
+* **ORM / Database:** SQLAlchemy 2.x, asyncpg, PostgreSQL
+* **Migrations:** Alembic
 
--   Angular 19
--   TypeScript
--   SCSS
+### Web Frontend
+* **Framework:** Angular 19
+* **Language:** TypeScript
+* **Styling:** SCSS
 
-## Mobile App
+### Mobile App
+* **Framework:** Flutter
+* **Language:** Dart
+* **State Management:** Provider
 
--   Flutter
--   Dart
--   Provider State Management
+### Security Features
+* JWT Access & Refresh Tokens
+* Bcrypt password hashing
+* OTP password reset
+* Comprehensive Audit logging
 
-## Security
+---
 
--   JWT Access & Refresh Tokens
--   bcrypt password hashing
--   OTP password reset
--   Audit logging
+## 📂 Project Structure
 
-------------------------------------------------------------------------
+    invicsux/
+    ├── backend/       # FastAPI monolith, Alembic migrations, PostgreSQL compose file, seed utilities
+    ├── frontend/      # Angular 19 admin panel and operations UI
+    └── invicsux-app/  # Flutter mobile application
 
-## Project Structure
+---
 
-#### backend/ → FastAPI monolith, Alembic migrations, PostgreSQL compose file, seed utilities
-#### frontend/ → Angular 19 admin panel and operations UI 
-#### invicsux-app/ → Flutter mobile application
+## ⚠️ Prerequisites
 
-------------------------------------------------------------------------
+Before you begin, ensure you have the following installed on your local machine:
+* **Python:** 3.12.x
+* **Node.js:** 20.x or newer
+* **PostgreSQL:** 16+ (or Docker Desktop)
+* **Flutter SDK:** Latest stable release
 
-## Prerequisites
+---
 
--   Python 3.12.x
--   Node.js 20.x or newer
--   PostgreSQL 16+ or Docker Desktop
--   Flutter SDK
+## 🚀 Getting Started
 
-------------------------------------------------------------------------
+### 1. Database Setup
 
-## 1. Database Setup
-
-Option A: Docker PostgreSQL
-
-From the workspace root:
+**Option A: Docker PostgreSQL (Recommended)**
+From the workspace root, spin up the database using Docker:
 
     cd backend
     docker compose up -d postgres
 
-This starts PostgreSQL on:
+*This starts PostgreSQL on `localhost:5433`.*
 
-localhost:5433
+**Option B: Local PostgreSQL**
+Create a database named `invicsux` in your local Postgres instance, then update `backend/.env` with your credentials.
 
-Option B: Local PostgreSQL
+### 2. Backend Setup
 
-Create a database named:
-
-invicsux
-
-Then update backend/.env with your credentials if needed.
-
-------------------------------------------------------------------------
-
-## 2. Backend Setup
+Navigate to the backend directory, install dependencies, and set up your environment variables:
 
     cd backend
     py -3.12 -m pip install --user -r requirements.txt
     Copy-Item .env.example .env
 
-Edit backend/.env if necessary.
+*Note: Edit `backend/.env` if necessary. If `DATABASE_URL` is empty, the backend automatically builds it from the `POSTGRES_*` variables.*
 
-Backend Environment Variables
-
-The .env.example file contains:
-
--   APP_NAME
--   ENVIRONMENT
--   API_V1_PREFIX
--   SECRET_KEY
--   ACCESS_TOKEN_EXPIRE_MINUTES
--   REFRESH_TOKEN_EXPIRE_DAYS
--   OTP_EXPIRE_MINUTES
--   MAX_LOGIN_ATTEMPTS
--   ACCOUNT_LOCK_MINUTES
--   ALLOWED_CORS_ORIGINS
--   POSTGRES_SERVER
--   POSTGRES_PORT
--   POSTGRES_USER
--   POSTGRES_PASSWORD
--   POSTGRES_DB
--   DATABASE_URL
--   OTP_DEBUG_MODE
-
-If DATABASE_URL is empty, the backend automatically builds it from the
-POSTGRES_* variables.
-
-------------------------------------------------------------------------
-
-## 3. Database Migrations
-
-Run from backend/:
+**Run Database Migrations:**
 
     py -3.12 -m alembic upgrade head
 
-Useful commands:
+*(Useful Alembic commands: `alembic current`, `alembic history`, `alembic downgrade -1`)*
 
-    alembic current
-    alembic history
-    alembic downgrade -1
-
-------------------------------------------------------------------------
-
-## 4. Demo Seed Command
-
-Populate demo data:
+**Populate Demo Data (Seed):**
+This creates roles, demo users, warehouses, products, and inventory operations.
 
     py -3.12 -m app.utils.seed_demo
 
-This creates:
+**Demo Login Accounts:**
+* **Admin:** admin001 / Admin@123!
+* **Manager:** manager01 / Manager@123!
+* **Staff:** staff001 / Staff@123!
 
--   RBAC modules and permissions
--   Roles (SUPER_ADMIN, INVENTORY_MANAGER, WAREHOUSE_STAFF)
--   Demo users
--   Warehouses and locations
--   Products and categories
--   Suppliers and customers
--   Inventory operations (receipts, transfers, adjustments)
--   Stock ledger entries
+**Start the Backend Server:**
 
-Seed Login Accounts
-
-admin001 / Admin@123!
-manager01 / Manager@123!
-staff001 / Staff@123!
-
-------------------------------------------------------------------------
-
-## 5. Run Backend
-
-    cd backend
     py -3.12 -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
-Backend URLs:
+* **API:** http://localhost:8000/api/v1
+* **Docs:** http://localhost:8000/docs
+* **Health:** http://localhost:8000/health
 
-API: http://localhost:8000/api/v1
-Docs: http://localhost:8000/docs
-Health: http://localhost:8000/health
+### 3. Frontend Setup (Angular)
 
-------------------------------------------------------------------------
-
-## 6. Frontend Setup (Angular)
+Open a new terminal and run:
 
     cd frontend
     cmd /c npm install
-
-Run Angular:
-
     cmd /c npm start
 
-Default URL:
+*Default URL is `http://localhost:4200`. If the port is busy, run: `cmd /c "npm start -- --port 4300"`*
 
-http://localhost:4200
+### 4. Mobile App Setup (Flutter)
 
-If port is busy:
-
-    cmd /c "npm start -- --port 4300"
-
-------------------------------------------------------------------------
-
-## 7. Flutter Mobile App Setup
-
-Navigate to the Flutter app directory:
+Open a new terminal and run:
 
     cd invicsux-app
     flutter pub get
-
-Run the app:
-
     flutter run
 
-------------------------------------------------------------------------
+---
 
-# Mobile App Usage Example
+## 🏃 Recommended First Run Order
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => DashboardScreen()),
-    );
+For the smoothest initial setup, execute commands in this exact order:
 
-    final inventoryProvider = Provider.of<InventoryProvider>(context);
-
-    inventoryProvider.products;
-
-Mobile App Features
-
--   Manage products
--   Track inventory levels
--   Monitor warehouse stock
--   Identify low stock items
-
-------------------------------------------------------------------------
-
-# Recommended First Run Order
-
-### Backend:
-
+**1. Backend:**
     cd backend
     docker compose up -d postgres
     py -3.12 -m pip install --user -r requirements.txt
@@ -235,64 +150,68 @@ Mobile App Features
     py -3.12 -m app.utils.seed_demo
     py -3.12 -m uvicorn app.main:app --reload
 
-### Frontend:
-
+**2. Frontend:**
     cd frontend
     cmd /c npm install
     cmd /c npm start
 
-### Mobile App:
-
+**3. Mobile App:**
     cd invicsux-app
     flutter pub get
     flutter run
 
-------------------------------------------------------------------------
+---
 
-# Quick Verification Checklist
+## ✅ Quick Verification Checklist
 
-### After starting everything:
+After starting all services, confirm the following:
+- [ ] Login works in the Angular UI using demo credentials.
+- [ ] Dashboard displays accurate inventory KPIs.
+- [ ] Products page lists the seeded demo products.
+- [ ] Operations pages reflect demo receipts and transfers.
+- [ ] Stock ledger entries appear correctly in the history tab.
+- [ ] Admin pages successfully display RBAC roles and permissions.
 
--   Login works in Angular UI
--   Dashboard shows inventory KPIs
--   Products page lists demo products
--   Operations pages show demo receipts and transfers
--   Stock ledger entries appear in history
--   Admin pages show roles and permissions
+---
 
-------------------------------------------------------------------------
+## 📱 Mobile App Usage Example
 
-## Troubleshooting
+The Flutter application provides warehouse staff with on-the-go access to product management, stock tracking, and low-stock identification.
+
+**Navigation Example:**
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => DashboardScreen()),
+    );
+
+**Accessing Inventory State:**
+
+    final inventoryProvider = Provider.of<InventoryProvider>(context);
+    print(inventoryProvider.products);
+
+---
+
+## 🔧 Troubleshooting
 
 ### Migration Issues
+* Ensure PostgreSQL is running.
+* Confirm the database `invicsux` exists.
+* Re-run the migration command: `py -3.12 -m alembic upgrade head`
 
--   Ensure PostgreSQL is running
--   Confirm database invicsux exists
--   Re-run:
+### Login Works but UI is Empty
+* The database might be empty. Re-run the seed script:
+    `py -3.12 -m app.utils.seed_demo`
 
-    py -3.12 -m alembic upgrade head
+### Frontend Cannot Reach Backend
+* Verify the backend is actively running on port 8000.
+* Check the CORS settings in your `.env` file.
+* Ensure the frontend port (e.g., `http://localhost:4200`) is listed in `ALLOWED_CORS_ORIGINS`.
 
-### Login Works but UI Empty
+---
 
-#### Run the seed again:
+## 🤝 Contributing
 
-    py -3.12 -m app.utils.seed_demo
+Pull requests are highly encouraged and welcome! 
 
-Frontend Cannot Reach Backend
-
-### Check:
-
--   Backend running on port 8000
--   Correct CORS settings in .env
--   Frontend port allowed in ALLOWED_CORS_ORIGINS
-
-------------------------------------------------------------------------
-
-# Contributing
-
-Pull requests are welcome.
-For major changes, please open an issue first to discuss what you would
-like to change.
-
-Please ensure the project builds and tests successfully before
-submitting changes.
+For major changes, please open an issue first to discuss what you would like to change. Please ensure the project builds and all tests pass successfully before submitting your PR.
