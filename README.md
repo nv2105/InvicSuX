@@ -15,7 +15,9 @@ flutter pub get
 ```
 
 # Run the application:
+```bash
 flutter run
+```
 
 # Usage
 ```
