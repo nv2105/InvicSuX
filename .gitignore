@@ -1,0 +1,12 @@
+invicsux-backend/.env
+invicsux-backend/postgres-data/
+invicsux-backend/postgres.log
+invicsux-backend/postgres-password.txt
+invicsux-backend/.venv/
+invicsux-backend/__pycache__/
+invicsux-frontend/node_modules/
+invicsux-frontend/.angular/
+
+
+*.log
+*.env
